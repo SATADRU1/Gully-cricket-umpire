@@ -1,6 +1,3 @@
 {
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build --workspace @gully/web",
-  "outputDirectory": "apps/web/dist",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
