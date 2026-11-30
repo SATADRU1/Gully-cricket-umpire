@@ -4,6 +4,13 @@ import { useStore } from '../../lib/store';
 import type { MatchView } from '../../lib/match';
 import type { BallInput } from '../../lib/types';
 import { uid } from '../../lib/util';
+import { useCamera } from '../../lib/useCamera';
+import { usePitch } from '../../lib/pitch';
+import type { Segment } from '../../lib/replayBuffer';
+import CameraPanel from '../camera/CameraPanel';
+import LbwSheet from '../camera/LbwSheet';
+import PitchOverlay from '../camera/PitchOverlay';
+import ReplaySheet from '../camera/ReplaySheet';
 import BowlerSheet from './BowlerSheet';
 import ExtraSheet from './ExtraSheet';
 import WicketSheet from './WicketSheet';
@@ -35,6 +42,14 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
   const [sheet, setSheet] = useState<null | 'wicket' | 'bowler' | ExtraType>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // camera, DRS replay, LBW and pitch tools
+  const cam = useCamera();
+  const pitch = usePitch();
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [replay, setReplay] = useState<Segment | null>(null);
+  const [replayOpen, setReplayOpen] = useState(false);
+  const [lbwOpen, setLbwOpen] = useState(false);
+
   const overIdx = state.completedOvers.length;
   const bowler = record.bowlerByOver[overIdx];
   const needsBowler = !bowler;
@@ -60,6 +75,37 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
     const err = send(input);
     if (!err) setSheet(null);
     return err;
+  };
+
+  const toggleCamera = () => {
+    if (!cameraOpen && !cam.stream) void cam.start(); // opening the panel starts the camera
+    setCameraOpen((o) => !o);
+  };
+
+  const markPitch = () => {
+    if (!cam.stream) void cam.start();
+    setCameraOpen(true);
+    pitch.startMarking();
+  };
+
+  const openDrs = async () => {
+    if (!cam.stream) {
+      setCameraOpen(true);
+      setError('Turn the camera on first. DRS replays the last few seconds it recorded.');
+      return;
+    }
+    if (!cam.canRecord) {
+      setError('This browser cannot record video, so replay is not available here.');
+      return;
+    }
+    const seg = await cam.snapshot();
+    if (!seg) {
+      setError('Nothing recorded yet. Give the camera a few seconds, then try again.');
+      return;
+    }
+    setError(null);
+    setReplay(seg);
+    setReplayOpen(true);
   };
 
   const batterLine = (name: string | null, isStriker: boolean) => {
@@ -112,6 +158,72 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
           </p>
         )}
       </section>
+
+      {/* umpire tools: camera, DRS replay, LBW, pitch */}
+      <section className="grid grid-cols-4 gap-2">
+        <button
+          className={`btn flex-col gap-0.5 px-1 py-2 text-sm ${cam.stream ? 'btn-accent' : ''}`}
+          onClick={toggleCamera}
+        >
+          <span className="text-xl" aria-hidden="true">📷</span>
+          {cam.stream ? 'Live' : 'Camera'}
+        </button>
+        <button className="btn flex-col gap-0.5 px-1 py-2 text-sm" onClick={openDrs}>
+          <span className="text-xl" aria-hidden="true">🎬</span>
+          DRS
+        </button>
+        <button className="btn flex-col gap-0.5 px-1 py-2 text-sm" onClick={() => setLbwOpen(true)}>
+          <span className="text-xl" aria-hidden="true">📏</span>
+          LBW
+        </button>
+        <button
+          className={`btn flex-col gap-0.5 px-1 py-2 text-sm ${pitch.points.length === 4 ? 'btn-accent' : ''}`}
+          onClick={markPitch}
+        >
+          <span className="text-xl" aria-hidden="true">📐</span>
+          Pitch
+        </button>
+      </section>
+
+      {cameraOpen && (
+        <>
+          <CameraPanel cam={cam}>
+            <PitchOverlay points={pitch.points} marking={pitch.marking} onPoint={pitch.addPoint} />
+            <div className="absolute left-2 top-2 rounded-lg bg-black/70 px-3 py-1.5 text-white">
+              <p className="text-xs font-bold uppercase opacity-80">{config.battingTeam.name}</p>
+              <p className="text-2xl font-extrabold leading-none">
+                {state.runs}/{state.wickets}{' '}
+                <span className="text-sm font-semibold opacity-80">{state.overs} ov</span>
+              </p>
+              {state.target !== undefined && (
+                <p className="mt-1 text-xs font-bold text-accent">
+                  Need {state.runsNeeded} off {state.ballsLeft}
+                </p>
+              )}
+            </div>
+            {state.freeHit && (
+              <span className="absolute right-2 top-2 rounded-full bg-hot px-2 py-0.5 text-xs font-extrabold text-white">
+                FREE HIT
+              </span>
+            )}
+            <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
+              {state.currentOver.map((b, i) => (
+                <span
+                  key={i}
+                  className={`rounded-full border border-white/60 px-2 py-0.5 text-xs font-extrabold ${chipClass(b.label)}`}
+                >
+                  {b.label}
+                </span>
+              ))}
+            </div>
+          </CameraPanel>
+          {(pitch.points.length > 0 || pitch.marking) && (
+            <button className="btn px-3 py-1 text-sm" onClick={pitch.clear}>
+              Clear pitch marks
+            </button>
+          )}
+        </>
+      )}
 
       {/* batters and bowler */}
       <section className="card grid gap-1">
@@ -220,6 +332,19 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
         config={config}
         state={state}
         onSubmit={submitWicket}
+      />
+      <ReplaySheet
+        open={replayOpen}
+        onClose={() => setReplayOpen(false)}
+        segment={replay}
+        fps={cam.info?.fps ?? 30}
+      />
+      <LbwSheet
+        open={lbwOpen}
+        onClose={() => setLbwOpen(false)}
+        cameraOn={cam.stream !== null}
+        canRecord={cam.canRecord}
+        onOpenReplay={openDrs}
       />
     </div>
   );

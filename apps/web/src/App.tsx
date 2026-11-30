@@ -12,6 +12,7 @@ import Score from './pages/Score';
 import Setup from './pages/Setup';
 import SharedMatch from './pages/SharedMatch';
 import Stats from './pages/Stats';
+import Room from './pages/Room';
 
 function SunIcon() {
   return (
@@ -110,6 +111,8 @@ export default function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/m/:code" element={<SharedMatch />} />
           <Route path="*" element={<Home />} />
+          <Route path="/room" element={<Room />} />
+          <Route path="/room/:code" element={<Room />} />
         </Routes>
       </main>
     </div>

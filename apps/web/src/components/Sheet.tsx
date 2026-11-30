@@ -5,11 +5,12 @@ interface Props {
   open: boolean;
   title: string;
   onClose?: () => void; // leave out to make the sheet impossible to dismiss
+  wide?: boolean; // wider sheet for video
   children: ReactNode;
 }
 
 /** Bottom sheet. Its children only exist while it is open, so forms reset every time. */
-export default function Sheet({ open, title, onClose, children }: Props) {
+export default function Sheet({ open, title, onClose, wide = false, children }: Props) {
   return (
     <AnimatePresence>
       {open && (
@@ -24,7 +25,9 @@ export default function Sheet({ open, title, onClose, children }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-2 border-b-0 border-ink bg-paper p-5 pb-8"
+            className={`max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border-2 border-b-0 border-ink bg-paper p-5 pb-8 ${
+              wide ? 'max-w-3xl' : 'max-w-md'
+            }`}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -45,4 +48,4 @@ export default function Sheet({ open, title, onClose, children }: Props) {
       )}
     </AnimatePresence>
   );
-}   
+}
