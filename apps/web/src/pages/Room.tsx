@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { useCamera } from '../lib/useCamera';
 import { useRoom } from '../lib/useRoom';
+import { SITE_URL } from '../lib/site';
 
 function QRCanvas({ url }: { url: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -34,7 +35,7 @@ function AnswererView() {
   }, [room.remoteStream]);
 
   const joinUrl = room.code
-    ? `${window.location.origin}/room/${room.code}`
+    ? `${SITE_URL}/room/${room.code}`
     : null;
 
   return (
