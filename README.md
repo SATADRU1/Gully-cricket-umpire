@@ -1,17 +1,23 @@
-# Gully-cricket-umpire
+# GullyUmpire
 
-AI-assisted live cricket umpire and scorer for gully cricket.
+Cricket scoring, DRS replay and pitch-overlay tools for gully matches.
 
-## Layout
-- `packages/core`   scoring and rules engine (pure TypeScript)
-- `packages/vision` calibration, ball tracking, LBW (Phase 5)
-- `apps/web`        React PWA (Phase 2+)
-- `apps/server`     WebRTC signaling (Phase 3+)
-- `docs`            rules and roadmap
+**Live app:** https://gully-cricket-umpire.vercel.app
 
-## Start
-```bash
-npm install
-npm test
-npm run dev --workspace @gully/web
-```
+## Features
+- Ball-by-ball scoring, match history, cloud sync (Supabase)
+- Camera with DRS replay, pitch overlay and an LBW checklist
+- Pair a tripod phone with a laptop over WebRTC
+- Android app, built by GitHub Actions
+
+## Run locally
+    npm install
+    cp apps/web/.env.example apps/web/.env.local   # then fill in your keys
+    npm run dev --workspace @gully/web
+
+## Android app
+Download `app-debug.apk` from the Releases page and install it on an Android phone.
+
+## Checks
+    npm run typecheck
+    npm test --workspaces --if-present

@@ -8,8 +8,9 @@ import { db } from '../lib/db';
 import type { SavedMatch } from '../lib/db';
 import { describeMatch } from '../lib/match';
 import { useStore } from '../lib/store';
+import { SITE_URL } from '../lib/site';
 
-const linkFor = (code: string) => `${window.location.origin}/m/${code}`;
+const linkFor = (code: string) => `${SITE_URL}/m/${code}`;
 
 async function copy(text: string): Promise<void> {
   try {
