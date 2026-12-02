@@ -9,6 +9,7 @@ import type { SavedMatch } from '../lib/db';
 import { describeMatch } from '../lib/match';
 import { useStore } from '../lib/store';
 import { SITE_URL } from '../lib/site';
+import { buildShareText } from '../lib/shareText';
 
 const linkFor = (code: string) => `${SITE_URL}/m/${code}`;
 
@@ -53,9 +54,7 @@ export default function History() {
   };
   const shareToGroup = async (m: SavedMatch) => {
     setNote(null);
-    const text =
-      `🏏 ${m.teams[0]} vs ${m.teams[1]}\n${m.resultSummary}` +
-      (m.shareCode ? `\n${linkFor(m.shareCode)}` : '');
+        const text = buildShareText(m, m.shareCode ? linkFor(m.shareCode) : undefined);
     if (navigator.share) {
       try {
         await navigator.share({ title: `${m.teams[0]} vs ${m.teams[1]}`, text });

@@ -14,6 +14,8 @@ import ReplaySheet from '../camera/ReplaySheet';
 import BowlerSheet from './BowlerSheet';
 import ExtraSheet from './ExtraSheet';
 import WicketSheet from './WicketSheet';
+import { buildSnapshot, useLiveBroadcast } from '../../lib/live';
+import LiveShare from './LiveShare';
 
 const RUNS = [0, 1, 2, 3, 4, 6];
 const EXTRAS: { type: ExtraType; label: string }[] = [
@@ -45,6 +47,7 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
   // camera, DRS replay, LBW and pitch tools
   const cam = useCamera();
   const pitch = usePitch();
+  const live = useLiveBroadcast(buildSnapshot(view));
   const [cameraOpen, setCameraOpen] = useState(false);
   const [replay, setReplay] = useState<Segment | null>(null);
   const [replayOpen, setReplayOpen] = useState(false);
@@ -184,6 +187,18 @@ export default function ScoringPanel({ view }: { view: MatchView }) {
           Pitch
         </button>
       </section>
+    {live.code ? (
+        <LiveShare code={live.code} onStop={live.stop} />
+      ) : (
+        <button className="btn" onClick={() => void live.start()}>
+          📡 Share live score
+        </button>
+      )}
+      {live.error && (
+        <p role="alert" className="rounded-xl bg-hot p-3 font-bold text-white">
+          {live.error}
+        </p>
+      )}
 
       {cameraOpen && (
         <>
