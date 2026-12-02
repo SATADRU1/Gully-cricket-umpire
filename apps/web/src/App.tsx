@@ -52,7 +52,7 @@ function Header() {
   const iconBtn =
     'flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink transition hover:bg-accent hover:text-black';
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur pt-4">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
         <NavLink to="/" className="text-xl font-extrabold tracking-tight">
           🏏<span className="hidden sm:inline"> {content.brand}</span>
