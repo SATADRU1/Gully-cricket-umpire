@@ -5,6 +5,7 @@ import { useSession } from './lib/auth';
 import { syncNow } from './lib/cloud';
 import { useStore } from './lib/store';
 import { useTheme } from './lib/theme';
+import { Capacitor } from '@capacitor/core';
 import Account from './pages/Account';
 import History from './pages/History';
 import Home from './pages/Home';
@@ -51,8 +52,9 @@ function Header() {
     }`;
   const iconBtn =
     'flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink transition hover:bg-accent hover:text-black';
+  const platform = Capacitor.getPlatform();
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur pt-4">
+    <header className={platform == "android" ? "sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur pt-4" : "sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur"}>
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
         <NavLink to="/" className="text-xl font-extrabold tracking-tight">
           🏏<span className="hidden sm:inline"> {content.brand}</span>
