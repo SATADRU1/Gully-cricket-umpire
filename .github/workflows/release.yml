@@ -33,9 +33,14 @@ jobs:
       - name: Decode keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
           ls -l "$RUNNER_TEMP/release.jks"
+          echo "secret length: ${#KEYSTORE_B64}"
+          sha256sum "$RUNNER_TEMP/release.jks"
+          head -c 2 "$RUNNER_TEMP/release.jks" | xxd -p
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PW"
       - name: Build signed APK
         working-directory: apps/web/android
         env:
