@@ -1,10 +1,6 @@
 name: Release APK
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +31,11 @@ jobs:
       - run: npx cap sync android
         working-directory: apps/web
       - name: Decode keystore
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+          ls -l "$RUNNER_TEMP/release.jks"
       - name: Build signed APK
         working-directory: apps/web/android
         env:
@@ -44,12 +44,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: chmod +x ./gradlew && ./gradlew assembleRelease
+      - name: Show build outputs
+        run: find apps/web/android/app/build/outputs -name "*.apk"
       - name: Name the APK
-        run: cp apps/web/android/app/build/outputs/apk/release/app-release.apk GullyUmpire-v${{ env.VERSION_NAME }}.apk
+        run: |
+          cp apps/web/android/app/build/outputs/apk/release/app-release.apk GullyUmpire-v${{ env.VERSION_NAME }}.apk
+          cp apps/web/android/app/build/outputs/apk/release/app-release.apk GullyUmpire.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION_NAME }}
           name: GullyUmpire v${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
-          files: GullyUmpire-v${{ env.VERSION_NAME }}.apk
+          files: |
+            GullyUmpire-v${{ env.VERSION_NAME }}.apk
+            GullyUmpire.apk
